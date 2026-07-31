@@ -51,7 +51,7 @@ def get_tao_events(current, info):
         events.append({
             "date": current,
             "title": f"☯ {festival['name']}",
-            "description": festival.get("description", ""),
+            "description": build_description(festival),
             "category": "道教"
         })
 
