@@ -1,9 +1,6 @@
 from datetime import datetime, timedelta, timezone
 
 
-TIMEZONE = "Asia/Shanghai"
-
-
 def escape_text(text):
     """
     转义 ICS 特殊字符
@@ -12,11 +9,11 @@ def escape_text(text):
 
     return (
         text.replace("\\", "\\\\")
-            .replace(";", "\\;")
-            .replace(",", "\\,")
-            .replace("\r\n", "\\n")
-            .replace("\n", "\\n")
-            .replace("\r", "\\n")
+        .replace(";", "\\;")
+        .replace(",", "\\,")
+        .replace("\r\n", "\\n")
+        .replace("\n", "\\n")
+        .replace("\r", "\\n")
     )
 
 
@@ -28,14 +25,15 @@ def create_event(
     category=""
 ):
     """
-    创建一个全天 ICS 事件
-    兼容 Apple Calendar
+    创建 Apple Calendar 兼容的全天事件
     """
 
     date_string = event_date.strftime("%Y%m%d")
 
-    # DTSTAMP 使用 UTC，并以 Z 结尾
-    now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    # 使用 UTC 时间
+    now = datetime.now(timezone.utc).strftime(
+        "%Y%m%dT%H%M%SZ"
+    )
 
     event = [
         "BEGIN:VEVENT",
@@ -47,29 +45,22 @@ def create_event(
         f"DESCRIPTION:{escape_text(description or title)}",
     ]
 
-    # 只有存在分类时才写 CATEGORIES
     if category:
         event.append(
             f"CATEGORIES:{escape_text(category)}"
         )
 
-    # Apple Calendar 提醒
-    event.extend([
-        "BEGIN:VALARM",
-        "TRIGGER:-PT9H",
-        "ACTION:DISPLAY",
-        f"DESCRIPTION:{escape_text(title)}",
-        "END:VALARM",
-        "END:VEVENT"
-    ])
+    # 暂时不加入 VALARM
+    # 先确保 Apple 能正常订阅 ICS
+
+    event.append("END:VEVENT")
 
     return "\r\n".join(event)
 
 
 def create_calendar(events):
     """
-    生成完整 ICS 文件
-    兼容 Apple Calendar
+    生成 Apple Calendar 兼容 ICS
     """
 
     calendar = [
@@ -85,26 +76,37 @@ def create_calendar(events):
 
     for index, event in enumerate(events):
 
+        # UID 与日期绑定
+        uid = (
+            f"{event['date'].strftime('%Y%m%d')}"
+            f"-{index}@yi-bot11"
+        )
+
         calendar.append(
             create_event(
-                uid=f"lunar-{index}@yi-bot11",
+                uid=uid,
                 event_date=event["date"],
                 title=event["title"],
-                description=event.get("description", ""),
-                category=event.get("category", "")
+                description=event.get(
+                    "description",
+                    ""
+                ),
+                category=event.get(
+                    "category",
+                    ""
+                )
             )
         )
 
     calendar.append("END:VCALENDAR")
 
-    # ICS 标准要求 CRLF 换行
+    # ICS 使用 CRLF 换行
     return "\r\n".join(calendar) + "\r\n"
 
 
 def save_calendar(filename, events):
     """
     保存 ICS 文件
-    使用 UTF-8 编码
     """
 
     content = create_calendar(events)
