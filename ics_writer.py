@@ -1,4 +1,3 @@
-```python
 from datetime import datetime, timedelta, timezone
 
 
@@ -117,4 +116,3 @@ def save_calendar(filename, events):
         newline=""
     ) as file:
         file.write(content)
-```
