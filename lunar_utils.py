@@ -64,6 +64,26 @@ def build_description(festival):
         )
 
     return "\n".join(description)
+
+def build_description(festival):
+    """
+    生成道教节日详细说明
+    """
+    description = []
+
+    if festival.get("description"):
+        description.append(festival["description"])
+
+    if festival.get("yi"):
+        description.append("宜：" + festival["yi"])
+
+    if festival.get("ji"):
+        description.append("忌：" + festival["ji"])
+
+    if festival.get("origin"):
+        description.append("来源：" + festival["origin"])
+
+    return "\n".join(description)
     
 def get_tao_events(current, info):
 
