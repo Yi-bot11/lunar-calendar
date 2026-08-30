@@ -41,14 +41,18 @@ def lunar_title(info):
 def build_description(festival):
     """
     生成道教节日详细说明
-    支持字符串和列表格式的 宜 / 忌
+    包含：简介、神祇、宜、忌、经典、功德
     """
 
     description = []
 
     # 节日简介
     if festival.get("description"):
-        description.append(festival["description"])
+        description.append("简介：" + festival["description"])
+
+    # 神祇
+    if festival.get("deity"):
+        description.append("神祇：" + festival["deity"])
 
     # 宜
     if festival.get("yi"):
@@ -68,9 +72,18 @@ def build_description(festival):
 
         description.append("忌：" + ji)
 
-    # 来源
-    if festival.get("origin"):
-        description.append("来源：" + festival["origin"])
+    # 经典
+    if festival.get("scripture"):
+        scripture = festival["scripture"]
+
+        if isinstance(scripture, list):
+            scripture = "、".join(scripture)
+
+        description.append("经典：" + scripture)
+
+    # 功德
+    if festival.get("merit"):
+        description.append("功德：" + festival["merit"])
 
     return "\n".join(description)
     
